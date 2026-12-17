@@ -1529,6 +1529,8 @@ figcaption {
   const navigator = document.createElement("nav");
   navigator.id = "navigator";
   navigator.setAttribute("aria-label", "Documentation Navigator");
+  // Until the navigator loads, assistive technologies know that it's still loading.
+  navigator.setAttribute("aria-busy", "true");
   navigator.append(head);
   const container = document.querySelector("body > .full-width-container");
   const main = container.querySelector(":scope > main");
@@ -1780,8 +1782,9 @@ figcaption {
     }
   }
   
-  // The navigator's contents go after the panel's header.
+  // The navigator's contents go after the panel's header, and assistive technologies can present it now that it's loaded.
   navigator.append(technologyTitle, list);
+  navigator.removeAttribute("aria-busy");
   
   // The navigator may be visible already, so it scrolls to the current page's item now that it has one.
   updateToggle();
