@@ -1297,6 +1297,8 @@ body > header {
 /*
  Until the navigator script fills in the navigator, it displays 3 placeholder rows:
  a short title, like the module's, and 2 longer titles after an icon.
+ The rows only appear after a second, so that they don't flash when the navigator index loads quickly,
+ and then fade in and out, one after the other, for as long as the navigator loads.
  */
 #navigator[aria-busy="true"] > ul {
   padding-top: 10px;
@@ -1304,6 +1306,7 @@ body > header {
   li {
     /* The title's width, as a fraction of the space after the icon. */
     --title-width: 0.5;
+    --index: 0;
     
     display: flex;
     align-items: center;
@@ -1311,6 +1314,8 @@ body > header {
     box-sizing: border-box;
     height: 32px;
     padding-inline: var(--navigator-inset);
+    opacity: 0;
+    animation: navigator-placeholder-pulse 2.5s ease calc(1s + 0.3s * var(--index)) infinite forwards;
     
     /* The icon */
     &::before {
@@ -1343,7 +1348,20 @@ body > header {
     }
     &:nth-child(2) {
       --title-width: 0.8;
+      --index: 1;
     }
+    &:nth-child(3) {
+      --index: 2;
+    }
+  }
+}
+
+@keyframes navigator-placeholder-pulse {
+  0%, 100% {
+    opacity: 0;
+  }
+  33%, 66% {
+    opacity: 1;
   }
 }
 
