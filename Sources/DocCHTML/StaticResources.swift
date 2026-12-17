@@ -1365,6 +1365,19 @@ body > header {
   }
 }
 
+/* When the reader prefers less motion, the rows appear after a second and stay, without fading in and out. */
+@media (prefers-reduced-motion: reduce) {
+  #navigator[aria-busy="true"] > ul > li {
+    animation: navigator-placeholder-appear 0s 1s forwards;
+  }
+}
+
+@keyframes navigator-placeholder-appear {
+  to {
+    opacity: 1;
+  }
+}
+
 /* On narrow screens, the navigator is a panel that slides in over the page's content when the reader opens it, and hides after it slides out. */
 @media only screen and (max-width: 1023px) {
   #navigator {
