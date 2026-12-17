@@ -1294,6 +1294,59 @@ body > header {
   }
 }
 
+/*
+ Until the navigator script fills in the navigator, it displays 3 placeholder rows:
+ a short title, like the module's, and 2 longer titles after an icon.
+ */
+#navigator[aria-busy="true"] > ul {
+  padding-top: 10px;
+  
+  li {
+    /* The title's width, as a fraction of the space after the icon. */
+    --title-width: 0.5;
+    
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    box-sizing: border-box;
+    height: 32px;
+    padding-inline: var(--navigator-inset);
+    
+    /* The icon */
+    &::before {
+      content: "";
+      flex: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      background: var(--color-fill-gray-tertiary);
+    }
+    
+    /* The title */
+    &::after {
+      content: "";
+      width: calc((100% - 23px) * var(--title-width));
+      height: 12px;
+      border-radius: 4px;
+      background: var(--color-fill-gray-tertiary);
+    }
+    
+    &:nth-child(1) {
+      --title-width: 0.3;
+      
+      &::before {
+        display: none;
+      }
+      &::after {
+        width: calc(100% * var(--title-width));
+      }
+    }
+    &:nth-child(2) {
+      --title-width: 0.8;
+    }
+  }
+}
+
 /* On narrow screens, the navigator is a panel that slides in over the page's content when the reader opens it, and hides after it slides out. */
 @media only screen and (max-width: 1023px) {
   #navigator {
@@ -1529,9 +1582,12 @@ figcaption {
   const navigator = document.createElement("nav");
   navigator.id = "navigator";
   navigator.setAttribute("aria-label", "Documentation Navigator");
-  // Until the navigator loads, assistive technologies know that it's still loading.
+  // Until the navigator loads, assistive technologies know that it's still loading, and it displays placeholder rows, which assistive technologies ignore.
   navigator.setAttribute("aria-busy", "true");
-  navigator.append(head);
+  const placeholders = document.createElement("ul");
+  placeholders.setAttribute("aria-hidden", "true");
+  placeholders.innerHTML = "<li></li><li></li><li></li>";
+  navigator.append(head, placeholders);
   const container = document.querySelector("body > .full-width-container");
   const main = container.querySelector(":scope > main");
   main.before(navigator);
@@ -1782,8 +1838,8 @@ figcaption {
     }
   }
   
-  // The navigator's contents go after the panel's header, and assistive technologies can present it now that it's loaded.
-  navigator.append(technologyTitle, list);
+  // The navigator's contents replace its placeholder rows, and assistive technologies can present it now that it's loaded.
+  placeholders.replaceWith(technologyTitle, list);
   navigator.removeAttribute("aria-busy");
   
   // The navigator may be visible already, so it scrolls to the current page's item now that it has one.
